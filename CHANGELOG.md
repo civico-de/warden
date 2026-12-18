@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `System.rotateKey` re-encrypts the providers' client secrets under the newest credential key.
+  Before, they became unreadable once the old key was removed.
+
 ## [0.6.1] - 2026-11-24
 
 ### Changed

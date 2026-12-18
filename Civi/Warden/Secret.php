@@ -81,6 +81,13 @@ final class Secret {
   }
 
   /**
+   * The stored secret under the newest CRED key, or NULL when it needs no change.
+   */
+  public static function rekey(#[\SensitiveParameter] string $stored): ?string {
+    return Value::nullableStr(self::token()->rekey($stored, 'CRED'));
+  }
+
+  /**
    * Is this stored value ciphertext, or plaintext wearing a token wrapper?
    */
   public static function isProtected(?string $stored): bool {
