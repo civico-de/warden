@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-19
+
 ### Fixed
 
 - `System.rotateKey` re-encrypts the providers' client secrets under the newest credential key.
@@ -142,7 +144,8 @@
   checks.
 - Client secrets encrypted with `CIVICRM_CRED_KEYS`.
 
-[Unreleased]: https://github.com/civico-de/warden/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/civico-de/warden/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/civico-de/warden/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/civico-de/warden/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/civico-de/warden/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/civico-de/warden/compare/v0.4.0...v0.5.0
