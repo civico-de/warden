@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-20
+
 ### Fixed
 
 - The API Explorer opens for users without `administer warden`; warden made it fail. Describing
@@ -150,7 +152,8 @@
   checks.
 - Client secrets encrypted with `CIVICRM_CRED_KEYS`.
 
-[Unreleased]: https://github.com/civico-de/warden/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/civico-de/warden/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/civico-de/warden/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/civico-de/warden/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/civico-de/warden/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/civico-de/warden/compare/v0.5.0...v0.6.0
