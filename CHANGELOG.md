@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The API Explorer opens for users without `administer warden`; warden made it fail. Describing
+  `WardenSession` (`getFields`, `getActions`) needs only `access CiviCRM`; the sessions stay
+  behind `administer warden`.
+
 ## [0.6.2] - 2026-12-19
 
 ### Fixed

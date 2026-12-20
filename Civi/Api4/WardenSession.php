@@ -16,7 +16,7 @@ class WardenSession extends Generic\DAOEntity {
    */
   public static function permissions(): array {
     return [
-      'meta' => ['administer warden'],
+      'meta' => ['access CiviCRM'],
       'default' => ['administer warden'],
     ];
   }
