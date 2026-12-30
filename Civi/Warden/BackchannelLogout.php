@@ -83,14 +83,19 @@ final class BackchannelLogout {
 
     $claims = new LogoutTokenClaims($subject, $sessionId, $tokenId, $all);
     $replayKey = 'logout_jti_' . $provider->id . '_' . hash('sha256', $claims->tokenId);
-    $count = SessionRegistry::revoke($provider, $claims);
-    // Claim only after the durable revocation succeeded. If the database is
-    // temporarily unavailable the IdP can retry the same signed token.
-    if (!Cache::claim($replayKey, min(86_400, max(60, $exp - time() + $leeway)))) {
+    if (!Cache::claim($replayKey, max(60, $exp - time() + $leeway))) {
       throw new TokenValidationException(
         TokenValidationException::R_LOGOUT_REPLAY,
         'logout token was already processed',
       );
+    }
+    try {
+      $count = SessionRegistry::revoke($provider, $claims);
+    }
+    catch (\Throwable $e) {
+      // Allow the provider to retry if the revocation failed.
+      Cache::forget($replayKey);
+      throw $e;
     }
     Audit::record(
       Options::EVENT_BACKCHANNEL_LOGOUT,

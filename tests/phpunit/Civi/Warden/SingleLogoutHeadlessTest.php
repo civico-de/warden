@@ -274,7 +274,17 @@ final class SingleLogoutHeadlessTest extends TestCase implements HeadlessInterfa
     $this->register($provider, $userId, 'local-two', 'sid-two');
     $this->stubProvider();
 
-    self::assertSame(2, BackchannelLogout::apply($this->logoutToken(sid: NULL)));
+    $token = $this->logoutToken(sid: NULL);
+    self::assertSame(2, BackchannelLogout::apply($token));
+    $this->register($provider, $userId, 'local-three', 'sid-three');
+    try {
+      BackchannelLogout::apply($token);
+      self::fail('a logout token jti must be single-use');
+    }
+    catch (TokenValidationException $e) {
+      self::assertSame(TokenValidationException::R_LOGOUT_REPLAY, $e->reason);
+    }
+    self::assertCount(1, WardenSession::get(FALSE)->addWhere('revoked_date', 'IS NULL')->execute());
   }
 
   public function testBackchannelLogoutTokenCannotBeReplayed(): void {

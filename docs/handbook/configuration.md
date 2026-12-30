@@ -36,11 +36,13 @@ Everything lives under **Administer → Single sign-on (warden)**: identity prov
 
 ## Who may sign in
 
-Warden identifies a person by the provider's issuer and `sub` claim, never by an email address alone. For each login it decides in this order:
+Warden identifies a person by the provider's issuer and `sub` claim, never by an email address alone. Subjects are case-sensitive and limited to 255 bytes. Warden rejects angle brackets and the literal strings `&lt;` and `&gt;` because CiviCRM stores them identically.
+
+Warden checks each login in this order:
 
 1. **The subject is already linked** to a CiviCRM user: that user is signed in. A deactivated user is refused.
 2. **Unknown subject, another extension knows the person**: an extension listening to the event `civi.warden.resolveUser` may name the user to link, or refuse the login, see [Events](reference.md#events).
-3. **Unknown subject, linking set to `verified_email`**: Warden adopts an existing user whose username or login address matches the `email` claim, and only when the provider asserts `email_verified: true`. This carries an account takeover risk if the provider lets people set unverified addresses; `never` is the recommended setting.
+3. **Unknown subject, linking set to `verified_email`**: Warden adopts an existing user whose username or login address matches the `email` claim, and only when the provider asserts `email_verified: true`. A disabled account stops the login even when provisioning is enabled. Linking by email carries an account takeover risk if the provider lets people set unverified addresses; `never` is the recommended setting.
 4. **Unknown subject, provisioning set to `provision`**: Warden creates a user with the roles listed under "Roles for provisioned users". The username is a readable prefix taken from `preferred_username` (or the provider name) plus a short suffix derived from issuer and subject, so it stays unique and stable.
 5. **Otherwise** the login is refused and recorded in the login trail.
 

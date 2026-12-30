@@ -24,6 +24,30 @@ tests/e2e/entra/run.sh
 A third suite, [`tests/e2e/entra-live`](../tests/e2e/entra-live/README.md), signs
 in against a real Entra tenant. It is run by hand and never in CI.
 
+## Identity links and upgrade 0604
+
+A provider's `sub` must be nonempty and at most 255 bytes. Matching is
+case-sensitive. APIv4 stores `<` and `>` as `&lt;` and `&gt;`, so Warden refuses
+both forms to avoid ambiguous links.
+
+1. Verify local administrator access, pause sign-ins and writes, and take a
+   restorable database backup. Record the current code version and column
+   collation. Check with the provider for unsupported subjects or changes in
+   case. Resolve ambiguous links with verified account ownership before
+   resuming sign-ins. Never infer ownership from a matching email address.
+2. Run the normal extension upgrade. Step `0604` changes
+   `civicrm_warden_identity.subject` to `utf8mb4_bin`. The unique index on
+   provider and subject remains in place. Existing links keep their IDs and
+   values. The upgrade cannot reconstruct previously conflated accounts.
+3. Verify the collation and link count against the backup. Confirm that an
+   existing login reaches its expected user and a case variant cannot reuse
+   that link. Resume writes only after these checks pass.
+4. To roll back before reopening, restore the matching database and code
+   together. Once case variants have separate links, the old unique index
+   may reject them or the old lookup may select the wrong account. Pause
+   sign-ins, preserve all later writes and reconcile affected links with the
+   provider before restoring. Prefer a forward fix if new writes exist.
+
 ## Events
 
 The two login events `civi.warden.resolveUser` and `civi.warden.postLogin`

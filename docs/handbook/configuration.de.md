@@ -36,11 +36,13 @@ Alles liegt unter **Administer → Single sign-on (warden)**: Identitätsanbiete
 
 ## Wer sich anmelden darf
 
-Warden erkennt eine Person am Issuer und am `sub`-Claim des Anbieters, nie an einer E-Mail-Adresse allein. Bei jeder Anmeldung entscheidet Warden in dieser Reihenfolge:
+Warden erkennt eine Person am Issuer und am `sub`-Claim des Anbieters, nie an einer E-Mail-Adresse allein. Beim Subjekt zählt die Groß- und Kleinschreibung. Es darf höchstens 255 Byte lang sein. Warden lehnt spitze Klammern und die Zeichenfolgen `&lt;` und `&gt;` ab, da CiviCRM sie identisch speichert.
+
+Bei jeder Anmeldung entscheidet Warden in dieser Reihenfolge:
 
 1. **Das Subjekt ist bereits verknüpft** mit einem CiviCRM-Benutzer: Dieser Benutzer wird angemeldet. Ein deaktivierter Benutzer wird abgewiesen.
 2. **Unbekanntes Subjekt, eine andere Extension kennt die Person**: Eine Extension, die auf das Event `civi.warden.resolveUser` hört, kann den zu verknüpfenden Benutzer nennen oder die Anmeldung ablehnen, siehe [Events](reference.md#events).
-3. **Unbekanntes Subjekt, Verknüpfung auf `verified_email`**: Warden übernimmt einen bestehenden Benutzer, dessen Benutzername oder Anmeldeadresse mit dem `email`-Claim übereinstimmt, und nur, wenn der Anbieter `email_verified: true` bestätigt. Das birgt die Gefahr einer Kontoübernahme, wenn beim Anbieter unbestätigte Adressen eingetragen werden können; empfohlen ist `never`.
+3. **Unbekanntes Subjekt, Verknüpfung auf `verified_email`**: Warden übernimmt einen bestehenden Benutzer, dessen Benutzername oder Anmeldeadresse mit dem `email`-Claim übereinstimmt, und nur, wenn der Anbieter `email_verified: true` bestätigt. Ein deaktiviertes Konto verhindert die Anmeldung auch bei aktivierter automatischer Kontoanlage. Die Verknüpfung per E-Mail birgt die Gefahr einer Kontoübernahme, wenn beim Anbieter unbestätigte Adressen eingetragen werden können; empfohlen ist `never`.
 4. **Unbekanntes Subjekt, Anlegen auf `provision`**: Warden legt einen Benutzer mit den Rollen aus „Roles for provisioned users“ an. Der Benutzername besteht aus einem lesbaren Teil aus `preferred_username` (oder dem Namen des Anbieters) und einem kurzen, aus Issuer und Subjekt abgeleiteten Anhang, damit er eindeutig und stabil bleibt.
 5. **Sonst** wird die Anmeldung abgewiesen und im Anmeldeprotokoll vermerkt.
 

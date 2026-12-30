@@ -157,10 +157,10 @@ final class Provisioner {
     }
     $userId = Value::int($user['id'] ?? NULL);
 
-    if (($user['is_active'] ?? TRUE) === FALSE) {
+    if (!Value::bool($user['is_active'] ?? NULL)) {
       Audit::record(Options::EVENT_LOGIN_DENIED, $provider, $userId, 'user_inactive', 'account is disabled', $subject);
 
-      return NULL;
+      throw new \CRM_Core_Exception('Your account on this site is disabled. Ask an administrator to reactivate it.');
     }
 
     self::adopt($provider, $subject, $userId, 'linked to an existing account by verified email');

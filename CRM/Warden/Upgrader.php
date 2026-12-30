@@ -58,4 +58,12 @@ final class CRM_Warden_Upgrader extends \CRM_Extension_Upgrader_Base {
     return TRUE;
   }
 
+  public function upgrade_0604(): bool {
+    \CRM_Core_DAO::executeQuery(
+      'ALTER TABLE civicrm_warden_identity MODIFY subject varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL',
+    );
+
+    return TRUE;
+  }
+
 }

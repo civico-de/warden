@@ -83,12 +83,22 @@ final class Cache {
    */
   public static function claim(string $key, int $ttl): bool {
     $cache = \CRM_Utils_Cache::create(['name' => self::GROUP, 'type' => ['*memory*', 'SqlGroup', 'ArrayCache']]);
-    if ($cache->get($key) !== NULL) {
-      return FALSE;
+    $lock = \Civi::lockManager()->acquire('cache.warden.' . substr(hash('sha256', $key), 0, 32));
+    if (!$lock->isAcquired()) {
+      throw new \CRM_Core_Exception('Could not lock the warden cache entry.');
     }
-    $cache->set($key, 1, max(60, $ttl));
-
-    return TRUE;
+    try {
+      if ($cache->get($key) !== NULL) {
+        return FALSE;
+      }
+      if (!$cache->set($key, 1, max(60, $ttl))) {
+        throw new \CRM_Core_Exception('Could not store the warden cache entry.');
+      }
+      return TRUE;
+    }
+    finally {
+      $lock->release();
+    }
   }
 
   /**

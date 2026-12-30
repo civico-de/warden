@@ -169,4 +169,17 @@ final class UpgraderSchemaTest extends TestCase implements HeadlessInterface {
     return Value::bool($dao->fetch());
   }
 
+  public function testSubjectCollationOnInstallAndUpgrade(): void {
+    $query = "SELECT COLLATION_NAME FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'civicrm_warden_identity' AND COLUMN_NAME = 'subject'";
+    self::assertSame('utf8mb4_bin', \CRM_Core_DAO::singleValueQuery($query));
+    \CRM_Core_DAO::executeQuery(
+      'ALTER TABLE civicrm_warden_identity MODIFY subject varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL',
+    );
+    self::assertSame('utf8mb4_unicode_ci', \CRM_Core_DAO::singleValueQuery($query));
+    $upgrader = (new \ReflectionClass(\CRM_Warden_Upgrader::class))->newInstanceWithoutConstructor();
+    self::assertTrue($upgrader->upgrade_0604());
+    self::assertSame('utf8mb4_bin', \CRM_Core_DAO::singleValueQuery($query));
+  }
+
 }

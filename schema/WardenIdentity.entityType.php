@@ -61,7 +61,9 @@ return [
     ],
     'subject' => [
       'title' => 'Subject',
-      'sql_type' => 'varchar(255)',
+      'sql_type' => 'varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin',
+      // Core derives maxlength from everything after the opening parenthesis.
+      'input_attrs' => ['maxlength' => 255],
       'input_type' => 'Text',
       'required' => TRUE,
       'description' => 'The `sub` claim, verbatim. Opaque to warden.',

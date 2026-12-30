@@ -313,7 +313,7 @@ final class ProvisioningHeadlessTest extends TestCase implements HeadlessInterfa
       self::fail('a deactivated local account must not be adopted');
     }
     catch (\CRM_Core_Exception $e) {
-      self::assertStringContainsString('no account linked', $e->getMessage());
+      self::assertStringContainsString('disabled', $e->getMessage());
     }
 
     self::assertCount(1, WardenAudit::get(FALSE)->addWhere('reason', '=', 'user_inactive')->execute());
@@ -916,6 +916,42 @@ final class ProvisioningHeadlessTest extends TestCase implements HeadlessInterfa
    */
   private static function throwawayCredential(): string {
     return 'unused-' . bin2hex(random_bytes(12));
+  }
+
+  public function testSubjectCaseIsSignificant(): void {
+    $provider = $this->provider();
+    $first = Provisioner::resolve($provider, $this->claims(['sub' => 'subject-A']))->userId;
+    self::assertNull(Identities::find($provider, 'subject-a'));
+    $second = Provisioner::resolve($provider, $this->claims([
+      'sub' => 'subject-a',
+      'email' => 'other-subject@example.org',
+    ]))->userId;
+    self::assertNotSame($first, $second);
+    self::assertSame($first, Provisioner::resolve($provider, $this->claims(['sub' => 'subject-A']))->userId);
+  }
+
+  public function testDisabledAccountBlocksProvisioningByEmail(): void {
+    $provider = $this->provider(['link_policy' => Options::LINK_VERIFIED_EMAIL]);
+    $email = 'disabled@example.org';
+    $existing = $this->makeUser($email);
+    User::update(FALSE)->addWhere('id', '=', $existing)->addValue('is_active', FALSE)->execute();
+    $this->expectException(\CRM_Core_Exception::class);
+    $this->expectExceptionMessage('disabled');
+    Provisioner::resolve($provider, $this->claims(['email' => $email, 'email_verified' => TRUE]));
+  }
+
+  public function testAmbiguousSubjectsCannotBeLinkedOrResolved(): void {
+    $provider = $this->provider();
+    foreach (['<', '&lt;', '>', '&gt;', str_repeat('a', 256)] as $subject) {
+      try {
+        Provisioner::resolve($provider, $this->claims(['sub' => $subject]));
+        self::fail('Subject cannot be represented unambiguously');
+      }
+      catch (\CRM_Core_Exception $e) {
+        self::assertStringContainsString('subject', $e->getMessage());
+      }
+    }
+    self::assertCount(0, WardenIdentity::get(FALSE)->execute());
   }
 
 }

@@ -18,16 +18,24 @@ final class Identities {
    * @return array<string, mixed>|null
    */
   public static function find(Provider $provider, string $subject): ?array {
-    /** @var array<string, mixed>|null */
-    return WardenIdentity::get(FALSE)
-      ->addSelect('id', 'user_id')
+    self::assertRepresentable($subject);
+    $matches = WardenIdentity::get(FALSE)
+      ->addSelect('id', 'user_id', 'subject')
       ->addWhere('provider_id', '=', $provider->id)
       ->addWhere('subject', '=', $subject)
-      ->execute()
-      ->first();
+      ->execute();
+    foreach ($matches as $match) {
+      $row = Value::row($match);
+      if (($row['subject'] ?? NULL) === $subject) {
+        return $row;
+      }
+    }
+
+    return NULL;
   }
 
   public static function link(Provider $provider, int $userId, string $subject): void {
+    self::assertRepresentable($subject);
     try {
       WardenIdentity::create(FALSE)
         ->addValue('provider_id', $provider->id)
@@ -54,6 +62,13 @@ final class Identities {
         [],
         $e,
       );
+    }
+  }
+
+  private static function assertRepresentable(string $subject): void {
+    // APIv4 stores angle brackets as entities. Existing rows cannot distinguish the two spellings.
+    if ($subject === '' || strlen($subject) > 255 || preg_match('/[<>]|&(?:lt|gt);/', $subject)) {
+      throw new \CRM_Core_Exception('The provider subject cannot be stored unambiguously.');
     }
   }
 
