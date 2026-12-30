@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-30
+
+### Security
+
+- Sign-in now matches provider subject identifiers exactly, including case. Warden rejects ambiguous encodings. Run the database upgrade and review existing identity links as described in [the upgrade instructions](https://github.com/civico-de/warden/blob/v0.6.4/docs/development.md#identity-links-and-upgrade-0604).
+- A disabled local account blocks automatic account creation when linking by verified email.
+- Repeated logout messages leave newer sessions intact.
+
 ## [0.6.3] - 2026-12-20
 
 ### Fixed
@@ -152,7 +160,8 @@
   checks.
 - Client secrets encrypted with `CIVICRM_CRED_KEYS`.
 
-[Unreleased]: https://github.com/civico-de/warden/compare/v0.6.3...HEAD
+[Unreleased]: https://github.com/civico-de/warden/compare/v0.6.4...HEAD
+[0.6.4]: https://github.com/civico-de/warden/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/civico-de/warden/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/civico-de/warden/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/civico-de/warden/compare/v0.6.0...v0.6.1
